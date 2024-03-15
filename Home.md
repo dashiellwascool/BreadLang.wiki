@@ -15,6 +15,36 @@ The language is similar to assembly with subroutines and macros. A ``main.bread`
 
 Comments are made with the `;` character. All of the text on the line following the `;` will be ignored.
 
+## Data types
+### Reg
+Reg stands for register. This is an 8 bit word.
+
+### Imm
+An immediate is a number stored in the rom. There are two types of immediates, ``Imm8`` and ``Imm16``. An ``Imm8`` is an 8-bit number. An ``Imm16`` is a 16-bit number.
+
+#### Special Number formats
+The language supports decimal, hexadecimal, and binary numbers.
+
+- Decimal numbers can be: ``0-9`` and can include ``_``. For example ``0123_456789`` is a valid decimal number.
+- Hexadecimal numbers start with ``0x`` or ``0X`` and contain ``0-F`` and ``_``. For example: ``0xfa23`` is a valid hexadecimal number.
+- Binary numbers start with ``0b`` or ``0B`` and contain ``0``, ``1`` and ``_``. For example: ``0b1010_1010_1010_1010`` is a valid binary number.
+
+**Negative decimal numbers are not supported!**
+
+### Identifier
+An identifier, in short, is the name of something. For subroutines and ``DEF`` instructions, the identifier names the specific address in rom they are located at. A macro's identifier points to the information required to compile the macro. 
+
+They are strings which must start with a valid letter or special character and can contain letters, special characters, and digits.
+
+#### Valid Letters and Special Characters
+- A-Z
+- a-z
+- _
+- @
+- .
+- \
+- /
+
 ## Subroutines
 Subroutines are defined by an identifier followed by a colon. Subroutines contain instructions and macro calls. Subroutine definitions cannot be indented.
 ```
@@ -22,11 +52,45 @@ main:  ; Subroutine definition.
   HLT  ; Indent followed by instructions.
 ```
 
-## Data types
-### Reg
-Reg stands for register. This is an 8 bit word.
-### Imm
-An immediate is a number stored in the rom. There are two types of immediates, ``Imm8`` and ``Imm16``. An ``Imm8`` is an 8-bit number. An ``Imm16`` is a 16-bit number.
+## Macros
+Macros are a series of instructions that are propagated at compile time. Macros are defined by ``@macro`` followed by a new line, an identifier, and arguments.
+
+For example:
+```
+@macro
+call(sub):
+  LDA _ret
+  PUSH H
+  PUSH L
+  JMP sub
+  DEF _ret
+```
+
+Calling a macro is the same as calling a normal instruction:
+```
+main:
+  call other ; calls the macro "call" and supplies the argument "other"
+  HLT
+
+other:
+  HLT
+```
+
+Macros are propagated at compile time, meaning that this would compile to:
+```
+main:
+  LDA _ret
+  PUSH H
+  PUSH L
+  JMP other ; <- the argument defined in the macro was replaced by the argument we provided
+  DEF _ret
+  HLT
+
+other:
+  HLT
+```
+
+**Macros cannot call other macros!**
 
 ## Instructions
 | Instruction | Arguments | Description |
@@ -38,11 +102,17 @@ An immediate is a number stored in the rom. There are two types of immediates, `
 | PUSH        | imm8/reg | Pushes word to stack
 | POP         | reg | Pops word from stack to reg |
 | LDA         | imm16 | Loads address into H and L |
-| JMP         | [imm16] | Jumps unconditionally |
-| JZ          | reg [imm16] | Jumps if reg is 0 |
-| JO          | [imm16] | Jumps if the last mathematical operation overflowed |
+| JMP         | [Identifier]| Jumps unconditionally |
+| JZ          | reg [Identifier] | Jumps if reg is 0 |
+| JO          | [Identifier] | Jumps if the last mathematical operation overflowed |
 | ADD         | reg imm8/reg | reg = reg + imm8/reg |
 | SUB         | reg imm8/reg | reg = reg - imm8/reg |
 | TEL         | imm8/reg | Outputs imm8/reg to a generic output register |
 | OUT         | imm8/reg | Outputs imm8/reg to seven segment displays |
 | HLT         |          | Halts the program |
+
+### BreadLang Instructions
+These instructions are evaluated at compile time rather than by the computer
+| Instruction | Arguments | Description |
+|-------------|-----------|-------------|
+| DEF         | Identifier | Defines a point in the program that can be jumped to within a subroutine | 
