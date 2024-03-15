@@ -116,3 +116,35 @@ These instructions are evaluated at compile time rather than by the computer
 | Instruction | Arguments | Description |
 |-------------|-----------|-------------|
 | DEF         | Identifier | Defines a point in the program that can be jumped to within a subroutine | 
+
+#### Using ``DEF``
+``DEF`` can be used to define a point the program can jump to. ``DEF`` hides any subroutines of the same name. You cannot jump to a ``DEF`` in another subroutine.
+
+For example:
+```
+main:
+  JMP _here ; the program will jump to the HLT
+  OUT 10 ; this will be skipped by the JMP
+  DEF _here ; defines an address called _here
+  HLT ; this is where the program will start when jumping to _here
+```
+
+``DEF`` inside of macros will hide other subroutines and ``DEF``s of the same name. For example:
+```
+@macro
+test():
+  JMP _here
+  OUT 10
+  DEF _here
+  OUT 20
+
+main:
+  test ; This will jump to the _here defined in test rater than the _here defined in main
+  DEF _here
+  HLT
+```
+
+## Including other files
+You can include other files by using ``@include <path>``. The path must be absolute from the ``src`` folder. For example, including a file ``src/fib.bread``, regardless of from where you include it from, would be ``@include fib.bread``. ``src/foo/bar.bread`` would be ``@include foo/bar.bread``.
+
+There is no concept of namespaces. Any conflicting subroutines or macro names will throw an error.
