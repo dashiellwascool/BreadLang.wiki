@@ -29,7 +29,7 @@ The language supports decimal, hexadecimal, and binary numbers.
 - Hexadecimal numbers start with ``0x`` or ``0X`` and contain ``0-F`` and ``_``. For example: ``0xfa23`` is a valid hexadecimal number.
 - Binary numbers start with ``0b`` or ``0B`` and contain ``0``, ``1`` and ``_``. For example: ``0b1010_1010_1010_1010`` is a valid binary number.
 
-**Negative decimal numbers are not supported!**
+**Negative numbers are not supported!**
 
 ### Identifier
 An identifier, in short, is the name of something. For subroutines and ``DEF`` instructions, the identifier names the specific address in rom they are located at. A macro's identifier points to the information required to compile the macro. 
@@ -118,7 +118,7 @@ These instructions are evaluated at compile time rather than by the computer
 | DEF         | Identifier | Defines a point in the program that can be jumped to within a subroutine | 
 
 #### Using ``DEF``
-``DEF`` can be used to define a point the program can jump to. ``DEF`` hides any subroutines of the same name. You cannot jump to a ``DEF`` in another subroutine.
+``DEF`` can be used to define a point the program can jump to within a subroutine. ``DEF`` hides any subroutines of the same name. You cannot jump to a ``DEF`` in another subroutine.
 
 For example:
 ```
